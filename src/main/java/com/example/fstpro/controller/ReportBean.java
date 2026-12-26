@@ -153,7 +153,6 @@ public class ReportBean implements Serializable{
         for(int i = 0;i < valueLevelCount.size();i++){dataset.addBackgroundColor(generateColor(i));}
         for(ReportsViewDTO dto:valueLevelCount){
             if(dto != null){
-                System.out.println(dto.getLabel());
                 data.addLabel(dto.getLabel() + " (" + dto.getLabel2() + ")");
                 dataset.addData(dto.getCount());
             }    

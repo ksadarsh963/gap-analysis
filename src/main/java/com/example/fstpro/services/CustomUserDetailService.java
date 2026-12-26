@@ -18,7 +18,6 @@ public class CustomUserDetailService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException{
         try{
         Long cpfNo = Long.parseLong(username);
-        System.out.println("DEBUG: Attempting to find user -> " + cpfNo);
         UserCredentials logUser = userRepository.findById(cpfNo).orElse(null);
         if(logUser==null){
             throw new UsernameNotFoundException("User not found");
