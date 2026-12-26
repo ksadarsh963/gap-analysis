@@ -1,0 +1,12 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets">
+    <ui:composition>
+        <form id="logoutForm" method="POST" action="/logout">
+        <input type="hidden" name="#{_csrf.parameterName}" value="#{_csrf.token}"/>
+     </form>
+     <script>
+        document.getElementById('logoutForm').submit();
+     </script>
+
+    </ui:composition>
+</html>

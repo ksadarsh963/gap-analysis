@@ -1,0 +1,113 @@
+<ui:composition template="base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="title">Employee Gap Analysis</ui:define>
+        <f:metadata>
+            <f:viewAction action="#{adminBean.filterData}"/>
+            <f:viewAction action="#{adminBean.loadRoList()}"/>
+        </f:metadata>
+
+    <ui:define name="content">
+
+        <h:panelGroup rendered="#{adminBean.getCurrentUserRole() ne 'EMP'}">
+            <div class="app-card-filter">
+                <h:form id="filterForm" styleClass="filter-bar">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+
+                    <p:outputLabel for="unitFilter" value="Filter by unit:"
+                                   rendered="#{adminBean.getCurrentUserRole() eq 'HOHR' or adminBean.getCurrentUserRole() eq 'ADMIN'}"/>
+                    <p:selectOneMenu id="unitFilter" value="#{adminBean.selectedUnitId}"
+                                     rendered="#{adminBean.getCurrentUserRole() eq 'HOHR' or adminBean.getCurrentUserRole() eq 'ADMIN'}">
+                        <p:ajax event="change" listener="#{adminBean.loadRoList()}" update="roFilter"/>
+                        <f:selectItem itemValue="#{null}" itemLabel="All Units"/>
+                        <f:selectItem itemValue="1" itemLabel="Unit 1"/>
+                        <f:selectItem itemValue="7" itemLabel="Unit 7"/>
+                        <f:selectItem itemValue="9" itemLabel="Unit 9"/>
+                        <p:ajax event="change" listener="#{adminBean.filterData}" update=":tableWrapper"/>
+                    </p:selectOneMenu>
+
+                    <p:outputLabel for="roFilter" value="Filter by Reporting Officer"
+                                   rendered="#{adminBean.getCurrentUserRole() ne 'RO'}"/>
+                    <p:selectOneMenu id="roFilter" value="#{adminBean.selectedRo}"
+                                     rendered="#{adminBean.getCurrentUserRole() ne 'RO'}">
+                        <f:selectItem itemValue="#{null}" itemLabel="All RO"/>
+                        <f:selectItems value="#{adminBean.roList}"/>
+                        <p:ajax event="change" listener="#{adminBean.filterData}" update=":tableWrapper"/>
+                    </p:selectOneMenu>
+
+                    <p:outputLabel for="statusFilter" value="Filter by Status:"/>
+                    <p:selectOneMenu id="statusFilter" value="#{adminBean.selectedStatus}">
+                        <f:selectItem itemValue="#{null}" itemLabel="All Status"/>
+                        <f:selectItem itemValue="Pending Reporting officer Assigning" itemLabel="Pending Reporting officer Assigning"/>
+                        <f:selectItem itemValue="Approved" itemLabel="Approved"/>
+                        <p:ajax event="change" listener="#{adminBean.filterData}" update=":tableWrapper"/>
+                    </p:selectOneMenu>
+
+                    <p:outputLabel for="yearFilter" value="Filter by year:"/>
+                    <p:selectOneMenu id="yearFilter" value="#{adminBean.selectedYear}">
+                        <f:selectItems value="#{adminBean.yearList}"/>
+                        <p:ajax event="change" listener="#{adminBean.filterData}" update=":tableWrapper"/>
+                    </p:selectOneMenu>
+
+                    <div class="filter-group">
+                        <h:outputLabel for="levelFilter" value="Filter by level"/>
+                        <p:selectOneMenu id="levelFilter" value="#{adminBean.selectedLevel}">
+                            <f:selectItem itemValue="#{null}" itemLabel="All Levels" />
+                            <f:selectItem itemValue="E1" itemLabel="E1" />
+                            <f:selectItem itemValue="E2" itemLabel="E2" />
+                            <f:selectItem itemValue="E3" itemLabel="E3" />
+                            <f:selectItem itemValue="E4" itemLabel="E4"/>
+                            <f:selectItem itemValue="E5" itemLabel="E5"/>
+                            <f:selectItem itemValue="E6" itemLabel="E6"/>
+                            <f:selectItem itemValue="E6A" itemLabel="E6A" />
+                            <p:ajax event="change" listener="#{adminBean.filterData}" update=":tableWrapper"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <p:commandButton value="Reset Filters" action="#{adminBean.resetFilters}"
+                                     process="@form" update=":tableWrapper" />
+                </h:form>
+            </div>
+            <hr/>
+        </h:panelGroup>
+
+        <h:panelGroup id="tableWrapper">
+            <h:form id="empFilter">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                <p:panel header="Gap Analysis Employee List" styleClass="chart-card result-card">
+                    <p:dataTable id="empTable" value="#{adminBean.employeeList}" var="emp"
+                                 emptyMessage="No employees found for the selected filter.">
+                        <p:column headerText="CPF NO.">
+                            <p:commandButton value="#{emp.cpfNo}"
+                                             action="#{adminBean.employeeDetailsScreen(emp.cpfNo,adminBean.selectedYear)}"
+                                             ajax="false" />
+                        </p:column>
+                        <p:column headerText="Name">
+                            <h:outputText value="#{emp.empName}"/>
+                        </p:column>
+                        <p:column headerText="Designation">
+                            <h:outputText value="#{emp.designation}"/>
+                        </p:column>
+                        <p:column headerText="Cadre">
+                            <h:outputText value="#{emp.empLevel}"/>
+                        </p:column>
+                        <p:column headerText="Unit ID">
+                            <h:outputText value="#{emp.unitId}"/>
+                        </p:column>
+                        <p:column headerText="Reporting Officer">
+                            <h:outputText value="#{emp.reportingOfficer}"/>
+                        </p:column>
+                        <p:column headerText="Status">
+                            <h:outputText value="#{emp.status}"/>
+                        </p:column>
+                    </p:dataTable>
+                </p:panel>
+            </h:form>
+        </h:panelGroup>
+    </ui:define>
+
+</ui:composition>

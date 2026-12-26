@@ -1,0 +1,55 @@
+<ui:composition template="base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="title">Gap Analysis Reports</ui:define>
+
+    <f:metadata>
+        <f:viewAction action="#{adminBean.filterData}"/>
+        <f:viewAction action="#{adminBean.loadRoList()}"/>
+    </f:metadata>
+
+    <ui:define name="content">
+        <h:panelGroup id="reportsViewWrapper">
+            <h:form id="reportView">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+
+                <p:panel header="Employee List" styleClass="chart-card result-card">
+                    <p:dataTable id="empTable" value="#{reportBean.empList}" var="emp"
+                                 emptyMessage="No employees found!">
+                        <p:column headerText="CPF NO." rendered="#{not reportBean.submitted}">
+                            <p:commandButton value="#{emp.cpfNo}"
+                                             action="#{adminBean.employeeDetailsScreen(emp.cpfNo,reportBean.selectedYear)}"
+                                             ajax="false" />
+                        </p:column>
+                        <p:column headerText="CPF NO." rendered="#{reportBean.submitted}">
+                            <h:outputText value="#{emp.cpfNo}"/>
+                        </p:column>
+                        <p:column headerText="Name">
+                            <h:outputText value="#{emp.empName}"/>
+                        </p:column>
+                        <p:column headerText="Designation">
+                            <h:outputText value="#{emp.designation}"/>
+                        </p:column>
+                        <p:column headerText="Cadre">
+                            <h:outputText value="#{emp.empLevel}"/>
+                        </p:column>
+                        <p:column headerText="Unit ID">
+                            <h:outputText value="#{emp.unitId}"/>
+                        </p:column>
+                        <p:column headerText="Reporting Officer">
+                            <h:outputText value="#{emp.reportingOfficer}"/>
+                        </p:column>
+                        <p:column headerText="Status">
+                            <h:outputText value="#{emp.status}"/>
+                        </p:column>
+                    </p:dataTable>
+                </p:panel>
+            </h:form>
+        </h:panelGroup>
+    </ui:define>
+
+</ui:composition>

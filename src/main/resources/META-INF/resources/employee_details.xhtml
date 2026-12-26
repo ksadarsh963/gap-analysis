@@ -1,0 +1,126 @@
+<ui:composition template="base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="title">Employee Details - Gap Analysis</ui:define>
+
+    <f:metadata>
+        <f:viewAction action="#{adminBean.initEmployeeDetails}"/>
+    </f:metadata>
+
+    <ui:define name="content">
+        <p:growl id="msgs" showDetail="true"/>
+
+        <h:panelGroup id="detailsWrapper">
+
+            <div class="kpi-grid">
+                <h:outputText id="emptyDetailsMessage" value="Employee details not Assigned by Reporting officer."
+                              rendered="#{empty adminBean.empDetails}" styleClass="app-card"/>
+                <h:outputText id="empName" value="CPF No. : #{adminBean.empDetails[0].cpfNo} "
+                              rendered="#{not empty adminBean.empDetails}" styleClass="app-card"/>
+                <h:outputText id="empStatus" value="Status :#{adminBean.empDetails[0].status}"
+                              rendered="#{adminBean.getCurrentUserRole() eq 'ADMIN' or adminBean.getCurrentUserRole() eq 'HOHR'}"
+                              styleClass="app-card"/>
+            </div>
+
+            <h:form id="detailsForm">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+
+                <p:panel header="Competency" styleClass="mb-4 result-card">
+                    <p:dataTable id="empDetailsTable" value="#{adminBean.empDetails}" var="empDetails"
+                                 rendered="#{not empty adminBean.empDetails}">
+
+                        <p:column rendered="#{ adminBean.accessLevel eq 4}" headerText="Select">
+                            <p:selectBooleanCheckbox value="#{empDetails.selected}"
+                                                     disabled="#{not empDetails.selected and adminBean.selectedCount() ge 3}">
+                                <p:ajax update="empDetailsTable"/>
+                            </p:selectBooleanCheckbox>
+                        </p:column>
+
+                        <p:column headerText="Competency">
+                            <h:outputText value="#{empDetails.compName}"/>
+                        </p:column>
+
+                        <p:column headerText="Current Level">
+                            <p:selectOneMenu id="currLevel" value="#{empDetails.currLevel}"
+                                             disabled="#{not empDetails.selected}"
+                                             rendered="#{adminBean.accessLevel eq 4}">
+                                <f:selectItem itemValue="#{null}" itemLabel="select level"/>
+                                <f:selectItem itemValue="1" itemLabel="1"/>
+                                <f:selectItem itemValue="2" itemLabel="2"/>
+                                <f:selectItem itemValue="3" itemLabel="3"/>
+                                <p:ajax event="change" process="@this" listener="#{adminBean.loadReqLevelList(empDetails)}"
+                                        update="@(.gapCol) reqLevel"/>
+                            </p:selectOneMenu>
+                            <h:outputText value="#{empDetails.currLevel}" rendered="#{ adminBean.accessLevel ne 4}"/>
+                        </p:column>
+
+                        <p:column headerText="Required Level">
+                            <p:selectOneMenu id="reqLevel" value="#{empDetails.reqLevel}"
+                                             disabled="#{not empDetails.selected}"
+                                             rendered="#{ adminBean.accessLevel eq 4}">
+                                <f:selectItem itemValue="#{null}" itemLabel="select level"/>
+                                <f:selectItems value="#{adminBean.renderReqLevelList(empDetails.currLevel)}"/>
+                                <p:ajax event="change" process="@this" update="@(.gapCol)"/>
+                            </p:selectOneMenu>
+                            <h:outputText value="#{empDetails.reqLevel}" rendered="#{adminBean.accessLevel ne 4}"/>
+                        </p:column>
+
+                        <p:column headerText="Gap">
+                            <h:outputText id="gapOutput" value="#{empDetails.gap}" styleClass="gapCol"/>
+                        </p:column>
+
+                    </p:dataTable>
+                </p:panel>
+
+                <h:outputText id="coreValueEmptyMsg" value="No core values found" rendered="#{empty adminBean.coreValues}"/>
+
+                <p:panel header="Core Values" styleClass="mb-4 result-card">
+                    <p:dataTable id="coreValuesTable" value="#{adminBean.coreValues}" var="coreValues"
+                                 rendered="#{not empty adminBean.coreValues}">
+
+                        <p:column rendered="#{adminBean.accessLevel eq 4}" headerText="Select">
+                            <p:selectBooleanCheckbox value="#{coreValues.valueSelected}"
+                                                     disabled="#{not coreValues.valueSelected and adminBean.valueSelectedCount() ge 2}">
+                                <p:ajax update="coreValuesTable"/>
+                            </p:selectBooleanCheckbox>
+                        </p:column>
+
+                        <p:column headerText="Acronym Letter">
+                            <h:outputText value="#{coreValues.acronym}"/>
+                        </p:column>
+
+                        <p:column headerText=" Core Value Definition">
+                            <h:outputText value="#{coreValues.coreValue}"/>
+                        </p:column>
+
+                        <p:column headerText="Key Operational Focus and Behavioral Indicators">
+                            <h:outputText value="#{coreValues.definition}"/>
+                        </p:column>
+
+                    </p:dataTable>
+                </p:panel>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <p:commandButton action="#{adminBean.saveEmployeeData}" value="Submit"
+                                     process="@form" update=":detailsWrapper :msgs :empStatus"
+                                     rendered="#{ adminBean.accessLevel eq 4}" icon="pi pi-save"
+                                     styleClass="ui-button-success d-flex gap-2"/>
+                    <p:commandButton action="#{adminBean.deleteEmployeeData}" value="Delete Record"
+                                     process="@form" update=":detailsWrapper :msgs :empStatus"
+                                     rendered="#{not empty adminBean.empDetails and adminBean.accessLevel eq 1 and ( adminBean.selectedYear eq adminBean.currYear)}"
+                                     icon="pi pi-trash" styleClass="ui-button-danger ui-button-outlined d-flex gap-2"/>
+                    <p:commandButton action="#{adminBean.empApprove}" value="Approve"
+                                     process="@form" update=":detailsWrapper :msgs"
+                                     rendered="#{adminBean.accessLevel eq 3}"
+                                     styleClass="ui-button-success d-flex gap-2"/>
+                </div>
+            </h:form>
+
+        </h:panelGroup>
+    </ui:define>
+
+</ui:composition>

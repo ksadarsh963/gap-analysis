@@ -1,0 +1,134 @@
+<ui:composition template="base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="title">Gap Analysis Reports</ui:define>
+
+    <f:metadata>
+        <f:viewAction action="#{reportBean.fetchAllCounts()}" />
+    </f:metadata>
+
+    <ui:define name="content">
+        <h:panelGroup id="reportWrapper" layout="block">
+
+            <div class="app-card-filter">
+                <h:form id="ReportFilterForm" styleClass="filter-bar">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+
+                    <div class="filter-group">
+                        <h:outputLabel for="yearFilter" value="Filter by Year"/>
+                        <p:selectOneMenu id="yearFilter" value="#{reportBean.selectedYear}">
+                            <f:selectItems value="#{reportBean.yearList}"/>
+                            <p:ajax event="change" listener="#{reportBean.fetchAllCounts()}" update=":reportWrapper"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="filter-group">
+                        <h:outputLabel for="unitFilter" value="Filter by unit"/>
+                        <p:selectOneMenu id="unitFilter" value="#{reportBean.selectedUnitId}">
+                            <f:selectItem itemValue="#{null}" itemLabel="All Units" />
+                            <f:selectItem itemValue="7" itemLabel="Unit 7" />
+                            <f:selectItem itemValue="9" itemLabel="Unit 9" />
+                            <p:ajax event="change" listener="#{reportBean.fetchAllCounts()}" update=":reportWrapper"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="filter-group">
+                        <h:outputLabel for="levelFilter" value="Filter by level"/>
+                        <p:selectOneMenu id="levelFilter" value="#{reportBean.selectedLevel}">
+                            <f:selectItem itemValue="#{null}" itemLabel="All Levels" />
+                            <f:selectItem itemValue="E1" itemLabel="E1" />
+                            <f:selectItem itemValue="E2" itemLabel="E2" />
+                            <f:selectItem itemValue="E3" itemLabel="E3" />
+                            <f:selectItem itemValue="E4" itemLabel="E4"/>
+                            <f:selectItem itemValue="E5" itemLabel="E5"/>
+                            <f:selectItem itemValue="E6" itemLabel="E6"/>
+                            <f:selectItem itemValue="E6A" itemLabel="E6A" />
+                            <p:ajax event="change" listener="#{reportBean.fetchAllCounts()}" update=":reportWrapper"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <p:commandButton value="Reset filters" action="#{reportBean.resetFilters}"
+                                     process="@form" update=":reportWrapper"/>
+                </h:form>
+            </div>
+
+            <h:form id="navigationBar">
+                <div class="kpi-grid">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                    <h:commandButton value="Total employees: #{reportBean.totalEmpCount}"
+                                     action="#{adminBean.totalView(reportBean.selectedUnitId,reportBean.selectedLevel,reportBean.selectedYear)}"
+                                     styleClass="kpi-btn kpi-primary"/>
+                    <h:commandButton value="Submitted employees: #{reportBean.submittedEmpCount}"
+                                     action="#{reportBean.submittedView(reportBean.submittedEmpCount)}"
+                                     styleClass="kpi-btn kpi-success"/>
+                    <h:commandButton value="Pending: #{reportBean.totalEmpCount - reportBean.submittedEmpCount}"
+                                     action="#{reportBean.pendingView(reportBean.totalEmpCount - reportBean.submittedEmpCount)}"
+                                     styleClass="kpi-btn kpi-warning"
+                                     rendered="#{reportBean.selectedYear eq reportBean.currYear}"/>
+                    <h:commandButton value="Highest gap: #{reportBean.highestGap}"
+                                     action="#{reportBean.highestGapView(reportBean.highestGap)}"
+                                     styleClass="kpi-btn kpi-danger"/>
+                </div>
+            </h:form>
+
+            <div class="charts-grid">
+                <p:panel header="Workforce by cadre" styleClass="chart-card result-card">
+                    <p:chart value="#{reportBean.empLevelDonutJson}" style="width: 100%; height: 350px;"
+                             rendered="#{not empty reportBean.empLevelDonutJson}" />
+                    <h:outputText value="No data available for this selection."
+                                  rendered="#{empty reportBean.empLevelDonutJson}" />
+                </p:panel>
+
+                <p:panel header="Competency demand" styleClass="chart-card result-card">
+                    <p:chart value="#{reportBean.compCountsChartJson}" style="width: 100%; height: 350px;"
+                             rendered="#{not empty reportBean.compCountsChartJson}"/>
+                    <h:outputText value="No data available for this selection."
+                                  rendered="#{empty reportBean.compCountsChartJson}" />
+                </p:panel>
+            </div>
+
+            <div class="charts-grid">
+                <p:panel header="Avg Gap per cadre" styleClass="chart-card result-card">
+                    <p:chart value="#{reportBean.levelGapChartJson}" style="width: 100%; height: 350px;"
+                             rendered="#{not empty reportBean.levelGapChartJson}" />
+                    <h:outputText value="No data available for this selection."
+                                  rendered="#{empty reportBean.levelGapChartJson}" />
+                </p:panel>
+
+                <p:panel header="Core value distribution" styleClass="chart-card result-card">
+                    <p:chart value="#{reportBean.valueLevelChartJson}" style="width: 100%; height: 350px;"
+                             rendered="#{not empty reportBean.valueLevelChartJson}"/>
+                    <h:outputText value="No data available for this selection."
+                                  rendered="#{empty reportBean.valueLevelChartJson}" />
+                </p:panel>
+            </div>
+
+            <h:form id="compTableForm">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                <p:panel header="Competency per cadre" styleClass="chart-card result-card">
+                    <h:outputText value="No data available for this selection."
+                                  rendered="#{empty reportBean.compLevelCounts}" />
+                    <p:dataTable id="compLevelTable" value="#{reportBean.compLevelCounts}" var="comp"
+                                 rendered="#{not empty reportBean.compLevelCounts}" paginator="true" rows="8"
+                                 paginatorPosition="bottom" stripedRows="true">
+                        <p:column headerText="Competency" sortBy="#{comp.label}">
+                            <h:outputText value="#{comp.label}"/>
+                        </p:column>
+                        <p:column headerText="Cadre" sortBy="#{comp.label2}">
+                            <h:outputText value="#{comp.label2}"/>
+                        </p:column>
+                        <p:column headerText="Count of Employees" sortBy="#{comp.count}">
+                            <h:outputText value="#{comp.count}"/>
+                        </p:column>
+                    </p:dataTable>
+                </p:panel>
+            </h:form>
+
+        </h:panelGroup>
+    </ui:define>
+
+</ui:composition>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets">
+
+    <h:head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><ui:insert name="title">Gap Analysis Evaluation</ui:insert></title>
+
+        <h:outputStylesheet library="webjars" name="bootstrap/5.3.8/css/bootstrap.min.css" />
+        <h:outputScript library="webjars" name="bootstrap/5.3.8/js/bootstrap.min.js" />
+        <h:outputStylesheet library="css" name="bootstrap-icons.css" />
+        <h:outputStylesheet library="css" name="gap-analysis.css" />
+    </h:head>
+
+    <h:body styleClass="d-flex flex-column min-vh-100">
+        <ui:insert name="header">
+            <ui:include src="/header.xhtml" />
+        </ui:insert>
+
+        <div class="flex-fill page-container w-100">
+            <ui:insert name="content">Content</ui:insert>
+        </div>
+
+        <ui:insert name="footer">
+            <ui:include src="/footer.xhtml" />
+        </ui:insert>
+
+        <p:ajaxStatus onstart="PF('statusDialog').show()" onsuccess="PF('statusDialog').hide()" />
+
+        <p:dialog widgetVar="statusDialog" modal="true" draggable="false"
+                  closable="false" resizable="false" showHeader="false"
+                  style="background: transparent; box-shadow: none; border: none;">
+            <p:graphicImage library="images" name="loading-gif.gif" style="width: 60px; height: 60px;" />
+        </p:dialog>
+    </h:body>
+
+</html>
