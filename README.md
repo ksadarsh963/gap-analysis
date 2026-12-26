@@ -23,13 +23,16 @@ A full-stack enterprise web application built with **Java 21**, **Spring Boot**,
 ## Screenshots
 
 ### Login & OTP Verification
-![Login Screen](screenshots/login.png)
+![Login Screen](screenshots/login-page.png)
 
 ### Analytics Dashboard
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshots/admin-dashboard.png)
 
 ### Gap Analysis Assessment
-![Assessment](screenshots/assessment.png)
+![Assessment](screenshots/employee-details.png)
+
+### Employee List
+![List](screenshots/employee-list.png).
 
 ---
 
